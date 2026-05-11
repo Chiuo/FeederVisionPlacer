@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="FeederVisionPlacer.App/FeederVisionPlacer.App.csproj" />
+  <Project Path="FeederVisionPlacer.Common/FeederVisionPlacer.Common.csproj" />
+  <Project Path="FeederVisionPlacer.Models/FeederVisionPlacer.Models.csproj" />
+  <Project Path="FeederVisionPlacer.Presentation/FeederVisionPlacer.Presentation.csproj" />
+  <Project Path="FeederVisionPlacer.Services/FeederVisionPlacer.Services.csproj" />
+  <Project Path="FeederVisionPlacer.Simulation/FeederVisionPlacer.Simulation.csproj" />
+  <Project Path="FeederVisionPlacer.ViewModels/FeederVisionPlacer.ViewModels.csproj" />
+</Solution>

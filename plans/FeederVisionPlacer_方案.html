@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>柔性振动盘上料摆盘系统 — 技术方案</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({ startOnLoad: true, theme: 'dark', themeVariables: { primaryColor: '#1565C0', primaryTextColor: '#E6EDF3', primaryBorderColor: '#30363D', lineColor: '#64B5F6', secondaryColor: '#161B22', tertiaryColor: '#0D1117' } });</script>
+    <style>
+        :root {
+            --primary: #1565C0;
+            --primary-light: #64B5F6;
+            --accent: #FFA726;
+            --success: #4CAF50;
+            --danger: #C62828;
+            --bg: #0D1117;
+            --bg-card: #161B22;
+            --bg-card-hover: #1C2333;
+            --text: #E6EDF3;
+            --text-secondary: #8B949E;
+            --border: #30363D;
+            --radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding: 0;
+        }
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(13, 17, 23, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px; height: 56px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .navbar-brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: var(--primary-light); text-decoration: none; }
+        .navbar-brand .icon { font-size: 22px; }
+        .navbar-links { display: flex; gap: 6px; flex-wrap: wrap; }
+        .navbar-links a { color: var(--text-secondary); text-decoration: none; font-size: 12px; padding: 4px 10px; border-radius: 6px; transition: all 0.2s; }
+        .navbar-links a:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+        .hero {
+            margin-top: 56px; padding: 60px 24px 40px; text-align: center;
+            background: linear-gradient(135deg, #0D1117 0%, #161B22 50%, #0D1117 100%);
+            border-bottom: 1px solid var(--border);
+        }
+        .hero-icon { font-size: 48px; margin-bottom: 12px; }
+        .hero h1 { font-size: 32px; font-weight: 800; background: linear-gradient(135deg, var(--primary-light), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero .subtitle { color: var(--text-secondary); font-size: 15px; margin-top: 8px; }
+        .hero .badge { display: inline-block; margin-top: 12px; padding: 4px 16px; border-radius: 20px; font-size: 12px; font-weight: 600; background: rgba(100, 181, 246, 0.12); color: var(--primary-light); border: 1px solid rgba(100, 181, 246, 0.2); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+        .section { margin-bottom: 32px; }
+        .section-title { font-size: 22px; font-weight: 700; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid var(--primary); display: flex; align-items: center; gap: 10px; }
+        .section-title .emoji { font-size: 24px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: all 0.25s; }
+        .card:hover { border-color: var(--primary); background: var(--bg-card-hover); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+        .card-icon { font-size: 28px; margin-bottom: 8px; }
+        .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
+        .card p, .card li { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
+        .card ul { list-style: none; padding: 0; }
+        .card ul li::before { content: "• "; color: var(--primary-light); }
+        .table-wrap { overflow-x: auto; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead th { background: rgba(100, 181, 246, 0.08); color: var(--primary-light); font-weight: 600; padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+        tbody td { padding: 9px 14px; border-bottom: 1px solid rgba(48, 54, 61, 0.5); color: var(--text-secondary); }
+        tbody tr:hover td { background: rgba(100, 181, 246, 0.04); }
+        .mermaid-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; overflow-x: auto; }
+        .mermaid-wrap svg { max-width: 100%; height: auto; }
+        .tag { display: inline-block; padding: 2px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+        .tag-blue { background: rgba(100,181,246,0.12); color: var(--primary-light); }
+        .tag-green { background: rgba(76,175,80,0.12); color: var(--success); }
+        .tag-orange { background: rgba(255,167,38,0.12); color: var(--accent); }
+        .tag-red { background: rgba(198,40,40,0.12); color: var(--danger); }
+        .value-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .value-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: center; transition: all 0.25s; }
+        .value-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .value-card .icon { font-size: 32px; margin-bottom: 6px; }
+        .value-card h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+        .value-card p { font-size: 12px; color: var(--text-secondary); }
+        .flow-steps { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .flow-step { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 6px; }
+        .flow-step .num { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; align-items: center; justify-content: center; }
+        .flow-arrow { color: var(--text-secondary); font-size: 16px; }
+        .feature-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+        .feature-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; display: flex; align-items: flex-start; gap: 10px; transition: all 0.2s; }
+        .feature-item:hover { border-color: var(--primary); }
+        .feature-item .icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+        .feature-item .content h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+        .feature-item .content p { font-size: 12px; color: var(--text-secondary); }
+        .ui-layout { display: grid; grid-template-columns: 260px 1fr 280px; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; min-height: 400px; }
+        .ui-panel { padding: 12px; border-right: 1px solid var(--border); }
+        .ui-panel:last-child { border-right: none; }
+        .ui-panel-header { font-size: 12px; font-weight: 600; color: var(--primary-light); padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid var(--border); }
+        .ui-panel-item { font-size: 11px; color: var(--text-secondary); padding: 4px 0; display: flex; align-items: center; gap: 6px; }
+        .ui-center { padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+        .ui-sim-area { width: 100%; height: 200px; background: #0A0A0A; border-radius: 8px; border: 1px solid var(--border); position: relative; }
+        .ui-sim-area .feeder-box { position: absolute; left: 20px; top: 20px; width: 120px; height: 120px; border: 2px solid #444; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #555; flex-direction: column; }
+        .ui-sim-area .robot-box { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 28px; }
+        .ui-sim-area .tray-box { position: absolute; right: 20px; top: 20px; width: 100px; height: 140px; border: 1px solid #444; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: #555; flex-direction: column; }
+        .ui-buttons { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+        .ui-btn { padding: 4px 12px; font-size: 10px; border-radius: 4px; border: none; cursor: pointer; color: #fff; }
+        .ui-btn.blue { background: var(--primary); }
+        .ui-btn.green { background: var(--success); }
+        .ui-btn.orange { background: #F57F17; }
+        .ui-btn.red { background: var(--danger); }
+        .ui-btn.gray { background: #455A64; }
+        .ui-right-panel { padding: 12px; }
+        .ui-stat-row { display: flex; gap: 8px; margin-bottom: 8px; }
+        .ui-stat-box { flex: 1; background: rgba(26, 35, 126, 0.5); border-radius: 6px; padding: 8px; text-align: center; }
+        .ui-stat-box .num { font-size: 18px; font-weight: 700; color: var(--primary-light); }
+        .ui-stat-box .lbl { font-size: 10px; color: var(--text-secondary); }
+        .ui-log-area { background: #0A0A0A; border-radius: 6px; padding: 8px; font-family: Consolas, monospace; font-size: 10px; color: #888; height: 120px; overflow: hidden; }
+        .ui-log-area .line { padding: 1px 0; }
+        .ui-top-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: #1A1A2E; border-bottom: 1px solid var(--border); font-size: 11px; }
+        .ui-top-bar .title { font-weight: 700; color: var(--primary-light); }
+        .ui-top-bar .status { display: flex; align-items: center; gap: 8px; }
+        .ui-top-bar .status .dot { width: 8px; height: 8px; border-radius: 50%; }
+        .ui-top-bar .status .dot.green { background: var(--success); }
+        .ui-top-bar .status .dot.red { background: var(--danger); }
+        .footer { text-align: center; padding: 24px; color: var(--text-secondary); font-size: 12px; border-top: 1px solid var(--border); margin-top: 40px; }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 24px; }
+            .navbar-links { display: none; }
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+            .flow-steps { flex-direction: column; align-items: stretch; }
+            .flow-arrow { transform: rotate(90deg); text-align: center; }
+            .ui-layout { grid-template-columns: 1fr; }
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="#" class="navbar-brand"><span class="icon">🏭</span> FeederVisionPlacer</a>
+    <div class="navbar-links">
+        <a href="#overview">项目概述</a>
+        <a href="#arch">系统架构</a>
+        <a href="#modules">功能模块</a>
+        <a href="#flow">工作流程</a>
+        <a href="#models">数据模型</a>
+        <a href="#tech">技术栈</a>
+        <a href="#roadmap">后续规划</a>
+    </div>
+</nav>
+
+<div class="hero">
+    <div class="hero-icon">🏭</div>
+    <h1>柔性振动盘上料摆盘系统</h1>
+    <p class="subtitle">基于机器视觉引导的协作机器人自动化摆盘解决方案</p>
+    <span class="badge">📌 v1.0.0 &nbsp;|&nbsp; WPF + .NET 10 &nbsp;|&nbsp; 仿真已就绪</span>
+</div>
+
+<div class="container">
+
+    <!-- ===== 项目概述 ===== -->
+    <div class="section" id="overview">
+        <h2 class="section-title"><span class="emoji">📋</span> 项目概述</h2>
+        <p style="color:var(--text-secondary); font-size:14px; margin-bottom:16px;">
+            本项目是一套<strong style="color:var(--text);">柔性振动盘上料与视觉引导摆盘系统</strong>，面向工业自动化场景，
+            实现从散乱物料自动上料到精准摆盘的全流程自动化。系统通过<strong style="color:var(--primary-light);">机器视觉识别</strong>物料位置与姿态，
+            由<strong style="color:var(--primary-light);">协作机器人</strong>完成抓取与放置，适用于电子元器件、小五金件等精密物料的自动化生产。
+        </p>
+        <div class="value-grid">
+            <div class="value-card"><div class="icon">🤖</div><h4>自动化替代人工</h4><p>替代人工摆盘，提升效率与一致性</p></div>
+            <div class="value-card"><div class="icon">👁️</div><h4>视觉引导</h4><p>基于机器视觉识别物料位姿，适应散乱上料</p></div>
+            <div class="value-card"><div class="icon">🔄</div><h4>柔性生产</h4><p>支持多种物料规格，快速切换</p></div>
+            <div class="value-card"><div class="icon">🧪</div><h4>仿真先行</h4><p>内置完整仿真环境，降低调试风险</p></div>
+            <div class="value-card"><div class="icon">📊</div><h4>数据追溯</h4><p>全流程日志记录，支持质量追溯</p></div>
+        </div>
+    </div>
+
+    <!-- ===== 系统架构 ===== -->
+    <div class="section" id="arch">
+        <h2 class="section-title"><span class="emoji">🏗️</span> 系统架构</h2>
+        <div class="mermaid-wrap">
+            <div class="mermaid">
+graph TB
+    subgraph UI["WPF 客户端 UI"]
+        MV["MainWindow.xaml"]
+        CV["值转换器 Converters"]
+    end
+    subgraph VM["ViewModel 层"]
+        MainVM["MainViewModel"]
+        TrayVM["TrayCellViewModel"]
+        MatAnim["MaterialAnimInfo"]
+    end
+    subgraph IF["服务接口层 Service Interfaces"]
+        IR["IRobotService"]
+        IC["ICameraService"]
+        IG["IGripperService"]
+        IFd["IFeederService"]
+        IV["IVisionService"]
+        IP["IPlaceLogicService"]
+    end
+    subgraph SIM["仿真实现层 Simulation"]
+        RS["RobotSimulator"]
+        CS["CameraSimulator"]
+        GS["GripperSimulator"]
+        FS["FeederSimulator"]
+        VS["VisionSimulator"]
+        PS["PlaceLogicSimulator"]
+    end
+    subgraph MD["领域模型层 Models"]
+        RP["RobotPose"]
+        JA["JointAngles"]
+        MI["MaterialInfo"]
+        TI["TrayInfo"]
+    end
+    subgraph CM["公共层 Common"]
+        CT["Constants"]
+        EN["Enums 状态枚举"]
+    end
+    MV --> MainVM
+    MainVM --> IR & IC & IG & IFd & IV & IP
+    IR --> RS
+    IC --> CS
+    IG --> GS
+    IFd --> FS
+    IV --> VS
+    IP --> PS
+    RS & CS & GS & FS & VS & PS --> RP & MI & TI
+    IR & IC & IG & IFd --> CT & EN
+            </div>
+        </div>
+        <div style="margin-top:16px;">
+            <div class="feature-list">
+                <div class="feature-item"><div class="icon">📦</div><div class="content"><h4>7 个项目模块</h4><p>App / ViewModels / Services / Simulation / Models / Common / Presentation</p></div></div>
+                <div class="feature-item"><div class="icon">🔌</div><div class="content"><h4>接口与实现分离</h4><p>服务接口定义在 Services 层，仿真实现在 Simulation 层，可无缝切换真实硬件驱动</p></div></div>
+                <div class="feature-item"><div class="icon">💉</div><div class="content"><h4>依赖注入</h4><p>基于 Microsoft.Extensions.Hosting，统一管理服务生命周期</p></div></div>
+                <div class="feature-item"><div class="icon">🎨</div><div class="content"><h4>MVVM 架构</h4><p>CommunityToolkit.Mvvm 实现数据绑定与命令系统</p></div></div>
+            </div>
+        </div>
+        <div class="mermaid-wrap" style="margin-top:16px;">
+            <div class="mermaid">
+graph LR
+    APP["App"] --> VM["ViewModels"]
+    APP --> SIM["Simulation"]
+    APP --> SVC["Services"]
+    APP --> MDL["Models"]
+    APP --> CMM["Common"]
+    VM --> SVC
+    VM --> SIM
+    VM --> MDL
+    VM --> CMM
+    SIM --> SVC
+    SIM --> MDL
+    SIM --> CMM
+    SVC --> MDL
+    SVC --> CMM
+    PRES["Presentation"] --> VM
+    PRES --> MDL
+    PRES --> CMM
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 核心技术栈 ===== -->
+    <div class="section" id="tech">
+        <h2 class="section-title"><span class="emoji">⚡</span> 核心技术栈</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>技术</th><th>用途</th><th>版本</th></tr></thead>
+                <tbody>
+                    <tr><td>.NET</td><td>运行时框架</td><td><span class="tag tag-blue">net10.0-windows</span></td></tr>
+                    <tr><td>WPF</td><td>桌面 UI 框架</td><td><span class="tag tag-blue">内置</span></td></tr>
+                    <tr><td>CommunityToolkit.Mvvm</td><td>MVVM 架构支持</td><td><span class="tag tag-green">8.4.2</span></td></tr>
+                    <tr><td>MaterialDesignThemes</td><td>UI 主题与控件</td><td><span class="tag tag-green">5.3.2</span></td></tr>
+                    <tr><td>Microsoft.Extensions.Hosting</td><td>依赖注入 / 生命周期管理</td><td><span class="tag tag-green">10.0.7</span></td></tr>
+                    <tr><td>Serilog</td><td>结构化日志</td><td><span class="tag tag-green">4.3.1</span></td></tr>
+                    <tr><td>NModbus4</td><td>Modbus TCP 通信（夹爪）</td><td><span class="tag tag-green">2.1.0</span></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== 功能模块 ===== -->
+    <div class="section" id="modules">
+        <h2 class="section-title"><span class="emoji">🧩</span> 功能模块详解</h2>
+        <h3 style="font-size:16px; font-weight:600; margin-bottom:12px; color:var(--primary-light);">📱 界面布局预览</h3>
+
+        <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:20px;">
+            <div class="ui-top-bar">
+                <div class="title">🏭 柔性振动盘上料摆盘系统 v1.0.0</div>
+                <div class="status">
+                    <span class="dot green"></span> 机器人
+                    <span class="dot red"></span> 相机
+                    <span class="dot green"></span> 夹爪
+                    <span style="color:var(--primary-light);">就绪</span>
+                </div>
+            </div>
+            <div class="ui-layout">
+                <div class="ui-panel">
+                    <div class="ui-panel-header">🎮 设备控制</div>
+                    <div class="ui-panel-item">🤖 机器人控制</div>
+                    <div class="ui-panel-item" style="padding-left:16px; font-size:10px;">IP: 192.168.1.200 : 7003</div>
+                    <div class="ui-panel-item" style="padding-left:16px; font-size:10px;">位姿: X=0.0000 Y=0.0000 Z=0.4000</div>
+                    <div class="ui-panel-item" style="margin-top:4px;">📷 相机控制</div>
+                    <div class="ui-panel-item" style="padding-left:16px; font-size:10px;">[打开相机] [关闭] [📸 拍照检测]</div>
+                    <div class="ui-panel-item" style="margin-top:4px;">✊ 夹爪控制</div>
+                    <div class="ui-panel-item" style="padding-left:16px; font-size:10px;">IP: 192.168.1.100 : 502</div>
+                    <div class="ui-panel-item" style="padding-left:16px; font-size:10px;">夹持力: ═══●═══ 20N</div>
+                    <div class="ui-panel-item" style="margin-top:4px;">📳 振动盘控制</div>
+                    <div class="ui-panel-item" style="padding-left:16px; font-size:10px;">频率: ═══●═══ 100Hz</div>
+                    <div class="ui-panel-item" style="padding-left:16px; font-size:10px;">振幅: ═══●═══ 1.0mm</div>
+                    <div class="ui-panel-item" style="margin-top:4px;">⚙ 系统参数</div>
+                    <div class="ui-panel-item" style="padding-left:16px; font-size:10px;">☑ 启用仿真模式</div>
+                </div>
+                <div class="ui-center">
+                    <div style="font-size:12px; font-weight:600; color:var(--primary-light); align-self:flex-start;">🎯 仿真视图</div>
+                    <div class="ui-sim-area">
+                        <div class="feeder-box">柔性振动盘<br><span style="font-size:8px; color:#4CAF50;">● 物料散落</span></div>
+                        <div class="robot-box">🤖</div>
+                        <div class="tray-box">料盘 4×6<br><span style="font-size:8px; color:#4CAF50;">■ ■ □ □ ■ □</span></div>
+                    </div>
+                    <div class="ui-buttons">
+                        <button class="ui-btn blue">▶ 单步循环</button>
+                        <button class="ui-btn green">▶▶ 自动运行</button>
+                        <button class="ui-btn orange">⏸ 暂停</button>
+                        <button class="ui-btn green">▶ 恢复</button>
+                        <button class="ui-btn red">■ 停止</button>
+                        <button class="ui-btn gray">↺ 复位</button>
+                    </div>
+                </div>
+                <div class="ui-right-panel">
+                    <div style="font-size:12px; font-weight:600; color:var(--primary-light); margin-bottom:8px;">📊 运行状态</div>
+                    <div class="ui-stat-row">
+                        <div class="ui-stat-box"><div class="num">12</div><div class="lbl">循环次数</div></div>
+                        <div class="ui-stat-box"><div class="num" style="color:var(--success);">10</div><div class="lbl">已放置</div></div>
+                        <div class="ui-stat-box"><div class="num" style="color:var(--accent);">10/24</div><div class="lbl">料盘</div></div>
+                    </div>
+                    <div style="background:#1E1E1E; border-radius:6px; padding:8px; margin-bottom:8px;">
+                        <div style="font-size:11px; font-weight:600; color:var(--primary-light); margin-bottom:4px;">系统状态</div>
+                        <div style="font-size:13px; color:#fff;">Running</div>
+                        <div style="font-size:10px; color:#888;">X=0.0000 Y=0.0000 Z=0.4000</div>
+                        <div style="font-size:10px; color:#888;">夹爪: Opened</div>
+                        <div style="font-size:10px; color:#888;">振动盘: Vibrating</div>
+                    </div>
+                    <div style="font-size:11px; font-weight:600; color:var(--primary-light); margin-bottom:4px;">📝 系统日志</div>
+                    <div class="ui-log-area">
+                        <div class="line">[10:00:05.123] --- 第 12 次循环完成 ---</div>
+                        <div class="line">[10:00:04.567] 夹爪释放物料</div>
+                        <div class="line">[10:00:04.200] 机器人移动到料盘 [2,3]</div>
+                        <div class="line">[10:00:03.800] 夹爪抓取物料</div>
+                        <div class="line">[10:00:03.400] 机器人下降到抓取位置</div>
+                        <div class="line">[10:00:02.900] 选中物料 ID=8, 置信度=0.95</div>
+                        <div class="line">[10:00:02.500] 视觉检测物料...</div>
+                    </div>
+                </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; padding:4px 12px; background:#1A1A2E; border-top:1px solid var(--border); font-size:10px; color:#888;">
+                <span>就绪</span>
+                <span>仿真模式 | 越疆CR系列 | DH-Robotics夹爪</span>
+            </div>
+        </div>
+
+        <h3 style="font-size:16px; font-weight:600; margin-bottom:12px; color:var(--primary-light);">🔌 设备通信协议</h3>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>设备</th><th>通信方式</th><th>协议</th><th>备注</th></tr></thead>
+                <tbody>
+                    <tr><td>越疆CR系列机器人</td><td>TCP Socket</td><td>自定义协议</td><td>端口 7003</td></tr>
+                    <tr><td>DH-Robotics 夹爪</td><td>Modbus TCP</td><td>Modbus</td><td>端口 502</td></tr>
+                    <tr><td>海康相机</td><td>GigE Vision</td><td>GenICam</td><td>预留接口</td></tr>
+                    <tr><td>柔性振动盘</td><td>数字IO / 模拟量</td><td>自定义</td><td>频率/振幅控制</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ===== 自动摆盘流程 ===== -->
+    <div class="section" id="flow">
+        <h2 class="section-title"><span class="emoji">🔄</span> 自动摆盘工作流程</h2>
+        <div class="mermaid-wrap">
+            <div class="mermaid">
+flowchart TD
+    A["开始循环"] --> B["振动盘脉冲振动<br/>使物料散开"]
+    B --> C["相机拍照"]
+    C --> D["视觉检测物料<br/>识别位置/角度/置信度"]
+    D --> E{"检测到物料?"}
+    E -->|"否"| B
+    E -->|"是"| F["选取置信度最高物料"]
+    F --> G["计算机器人抓取位姿"]
+    G --> H["机器人移动到抓取上方<br/>安全高度"]
+    H --> I["机器人下降到抓取位置"]
+    I --> J["夹爪闭合抓取物料"]
+    J --> K["机器人上升到安全高度"]
+    K --> L["查找料盘空位"]
+    L --> M{"料盘已满?"}
+    M -->|"是"| N["摆盘完成"]
+    M -->|"否"| O["机器人移动到料盘位置"]
+    O --> P["机器人下降到放置位置"]
+    P --> Q["夹爪释放物料"]
+    Q --> R["机器人回到安全高度"]
+    R --> S["更新计数"]
+    S --> T{"料盘已满?"}
+    T -->|"是"| N
+    T -->|"否"| A
+            </div>
+        </div>
+        <div class="flow-steps" style="margin-top:16px;">
+            <div class="flow-step"><span class="num">1</span> 振动盘脉冲</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><span class="num">2</span> 相机拍照</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><span class="num">3</span> 视觉检测</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><span class="num">4</span> 计算抓取位姿</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><span class="num">5</span> 机器人抓取</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><span class="num">6</span> 移动到料盘</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><span class="num">7</span> 夹爪释放</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-step"><span class="num">8</span> 循环计数</div>
+        </div>
+    </div>
+
+    <!-- ===== 仿真系统 ===== -->
+    <div class="section" id="simulation">
+        <h2 class="section-title"><span class="emoji">🧪</span> 仿真系统详解</h2>
+        <p style="color:var(--text-secondary); font-size:14px; margin-bottom:16px;">
+            系统内置完整的<strong style="color:var(--text);">设备仿真层</strong>，所有服务接口均有对应的仿真实现，
+            可在<strong style="color:var(--accent);">无硬件环境</strong>下完成全流程功能验证与调试。
+        </p>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>仿真模块</th><th>实现类</th><th>模拟能力</th><th>关键参数</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td>🤖 机器人</td>
+                        <td><code style="color:var(--primary-light);">RobotSimulator</code></td>
+                        <td>6 轴关节插补运动、MoveJ/MoveL、位姿反馈</td>
+                        <td>速度 0.5~100%、加速度、EaseOut 三次缓动</td>
+                    </tr>
+                    <tr>
+                        <td>📷 相机</td>
+                        <td><code style="color:var(--primary-light);">CameraSimulator</code></td>
+                        <td>640×480 灰度图生成、曝光/增益调节</td>
+                        <td>曝光时间 μs、增益 dB</td>
+                    </tr>
+                    <tr>
+                        <td>✊ 夹爪</td>
+                        <td><code style="color:var(--primary-light);">GripperSimulator</code></td>
+                        <td>开合控制、夹持力/位置/温度读取、Modbus TCP 仿真</td>
+                        <td>开口量 mm、力 N、速度 mm/s</td>
+                    </tr>
+                    <tr>
+                        <td>📳 振动盘</td>
+                        <td><code style="color:var(--primary-light);">FeederSimulator</code></td>
+                        <td>频率/振幅控制、脉冲振动、物料散落模拟</td>
+                        <td>频率 0~200Hz、振幅 0~2mm</td>
+                    </tr>
+                    <tr>
+                        <td>👁️ 视觉</td>
+                        <td><code style="color:var(--primary-light);">VisionSimulator</code></td>
+                        <td>物料检测、位姿计算、标定、模板匹配</td>
+                        <td>置信度阈值、最小/最大面积</td>
+                    </tr>
+                    <tr>
+                        <td>🔄 摆盘逻辑</td>
+                        <td><code style="color:var(--primary-light);">PlaceLogicSimulator</code></td>
+                        <td>13 步完整摆盘循环、自动运行、异常处理</td>
+                        <td>安全高度、料盘行列数、循环间隔</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="feature-list" style="margin-top:16px;">
+            <div class="feature-item"><div class="icon">🎯</div><div class="content"><h4>平滑插补算法</h4><p>机器人运动采用 EaseOut 三次缓动函数，60fps 定时器驱动，实现平滑加减速</p></div></div>
+            <div class="feature-item"><div class="icon">🌊</div><div class="content"><h4>物料物理模拟</h4><p>振动盘脉冲时物料粒子随机散落，模拟真实振动上料效果</p></div></div>
+            <div class="feature-item"><div class="icon">🔊</div><div class="content"><h4>传感器噪声</h4><p>位姿反馈叠加高斯噪声，模拟真实传感器精度</p></div></div>
+            <div class="feature-item"><div class="icon">⚡</div><div class="content"><h4>多定时器系统</h4><p>机器人 60fps、振动 30fps、动画 20fps，分层驱动仿真循环</p></div></div>
+        </div>
+    </div>
+
+    <!-- ===== 领域模型与状态枚举 ===== -->
+    <div class="section" id="models">
+        <h2 class="section-title"><span class="emoji">📐</span> 领域模型与状态枚举</h2>
+        <h3 style="font-size:16px; font-weight:600; margin-bottom:12px; color:var(--primary-light);">📦 核心数据模型</h3>
+        <div class="mermaid-wrap">
+            <div class="mermaid">
+classDiagram
+    class RobotPose {
+        +double X
+        +double Y
+        +double Z
+        +double RX
+        +double RY
+        +double RZ
+        +FromArray(arr) RobotPose
+        +Clone() RobotPose
+    }
+    class JointAngles {
+        +double J1~J6
+        +FromArray(arr) JointAngles
+        +Clone() JointAngles
+    }
+    class MaterialInfo {
+        +int Id
+        +double PixelX, PixelY
+        +double Angle
+        +double Confidence
+        +double RobotX, RobotY
+        +bool IsSelected
+    }
+    class TrayCell {
+        +int Row, Col
+        +double CenterX, CenterY
+        +double PlacePoseX, PlacePoseY
+        +bool IsOccupied
+    }
+    class TrayInfo {
+        +int Rows, Cols
+        +double CellWidth, CellHeight
+        +double OriginX, OriginY
+        +List~TrayCell~ Cells
+        +InitializeCells()
+        +GetNextEmptyCell() TrayCell?
+    }
+    TrayInfo *-- TrayCell
+            </div>
+        </div>
+
+        <h3 style="font-size:16px; font-weight:600; margin:20px 0 12px; color:var(--primary-light);">🔵 系统状态枚举</h3>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-icon">⚙️</div>
+                <h3>SystemRunState</h3>
+                <ul>
+                    <li><span class="tag tag-blue">Idle</span> — 空闲待机</li>
+                    <li><span class="tag tag-green">Running</span> — 自动运行中</li>
+                    <li><span class="tag tag-orange">Paused</span> — 暂停</li>
+                    <li><span class="tag tag-red">Stopped</span> — 停止</li>
+                    <li><span class="tag tag-red">Error</span> — 错误状态</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-icon">🤖</div>
+                <h3>RobotMotionState</h3>
+                <ul>
+                    <li><span class="tag tag-blue">Idle</span> — 空闲</li>
+                    <li><span class="tag tag-green">Moving</span> — 运动中</li>
+                    <li><span class="tag tag-orange">Waiting</span> — 等待中</li>
+                    <li><span class="tag tag-red">Error</span> — 错误</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-icon">✊</div>
+                <h3>GripperState</h3>
+                <ul>
+                    <li><span class="tag tag-blue">Opened</span> — 张开</li>
+                    <li><span class="tag tag-green">Closed</span> — 闭合</li>
+                    <li><span class="tag tag-orange">Moving</span> — 运动中</li>
+                    <li><span class="tag tag-red">Error</span> — 错误</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-icon">📳</div>
+                <h3>FeederState</h3>
+                <ul>
+                    <li><span class="tag tag-blue">Idle</span> — 停止</li>
+                    <li><span class="tag tag-green">Vibrating</span> — 振动中</li>
+                    <li><span class="tag tag-orange">Pulsing</span> — 脉冲中</li>
+                </ul>
+            </div>
+            <div class="card">
+                <div class="card-icon">📷</div>
+                <h3>CameraState</h3>
+                <ul>
+                    <li><span class="tag tag-blue">Closed</span> — 关闭</li>
+                    <li><span class="tag tag-green">Opened</span> — 打开</li>
+                    <li><span class="tag tag-orange">Grabbing</span> — 采集中</li>
+                    <li><span class="tag tag-red">Error</span> — 错误</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 技术亮点 ===== -->
+    <div class="section" id="highlights">
+        <h2 class="section-title"><span class="emoji">🌟</span> 技术亮点</h2>
+        <div class="grid-2">
+            <div class="card">
+                <div class="card-icon">🏗️</div>
+                <h3>分层解耦架构</h3>
+                <p>7 个项目模块职责清晰：App（UI 层）→ ViewModels（逻辑层）→ Services（接口层）→ Simulation（实现层），接口与实现完全分离，可随时替换为真实硬件驱动。</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">💉</div>
+                <h3>依赖注入 + MVVM</h3>
+                <p>基于 <code>Microsoft.Extensions.Hosting</code> 统一管理服务生命周期，<code>CommunityToolkit.Mvvm</code> 提供源生成器支持的 RelayCommand 与 ObservableProperty，代码简洁高效。</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🎮</div>
+                <h3>60fps 实时动画</h3>
+                <p>机器人运动采用 EaseOut 三次缓动插值算法，60fps 定时器驱动，3D→2D 坐标映射，在 WPF Canvas 上实时渲染机器人姿态与物料运动。</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🔌</div>
+                <h3>多设备协议支持</h3>
+                <p>越疆 CR 系列机器人（TCP Socket）、DH-Robotics 夹爪（Modbus TCP）、海康相机（GigE Vision）、振动盘（数字 IO），统一接口抽象。</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">📝</div>
+                <h3>结构化日志系统</h3>
+                <p>基于 Serilog 实现每日滚动文件日志，支持控制台输出与调试窗口输出，便于生产环境问题追溯。</p>
+            </div>
+            <div class="card">
+                <div class="card-icon">🧪</div>
+                <h3>全流程仿真</h3>
+                <p>从振动盘上料 → 视觉检测 → 机器人抓取 → 料盘放置的 13 步完整循环仿真，支持单步/自动/暂停/停止，降低现场调试风险。</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== 后续规划 ===== -->
+    <div class="section" id="roadmap">
+        <h2 class="section-title"><span class="emoji">🗺️</span> 后续规划</h2>
+        <div class="grid-3">
+            <div class="card">
+                <div class="card-icon">🔌</div>
+                <h3>真实硬件驱动</h3>
+                <p>开发越疆 CR 系列机器人 SDK 驱动、海康相机 SDK 驱动、DH-Robotics 夹爪 Modbus TCP 驱动，替换仿真实现。</p>
+                <div style="margin-top:8px;"><span class="tag tag-orange">进行中</span></div>
+            </div>
+            <div class="card">
+                <div class="card-icon">📊</div>
+                <h3>数据统计看板</h3>
+                <p>集成实时产量统计、良品率分析、设备 OEE 计算，支持历史数据查询与报表导出。</p>
+                <div style="margin-top:8px;"><span class="tag tag-blue">规划中</span></div>
+            </div>
+            <div class="card">
+                <div class="card-icon">🔐</div>
+                <h3>用户权限管理</h3>
+                <p>操作员/工程师/管理员三级权限，参数修改需授权，操作日志可追溯。</p>
+                <div style="margin-top:8px;"><span class="tag tag-blue">规划中</span></div>
+            </div>
+            <div class="card">
+                <div class="card-icon">📐</div>
+                <h3>多料盘管理</h3>
+                <p>支持多料盘并行作业、料盘自动切换、空满料盘自动流转。</p>
+                <div style="margin-top:8px;"><span class="tag tag-blue">规划中</span></div>
+            </div>
+            <div class="card">
+                <div class="card-icon">🌐</div>
+                <h3>远程监控接口</h3>
+                <p>提供 REST API / WebSocket 接口，支持远程查看运行状态与报警信息。</p>
+                <div style="margin-top:8px;"><span class="tag tag-blue">规划中</span></div>
+            </div>
+            <div class="card">
+                <div class="card-icon">🧠</div>
+                <h3>AI 视觉增强</h3>
+                <p>引入深度学习目标检测模型，提升复杂场景下的物料识别率与定位精度。</p>
+                <div style="margin-top:8px;"><span class="tag tag-blue">规划中</span></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="footer">
+    <p>FeederVisionPlacer — 柔性振动盘上料摆盘系统 &nbsp;|&nbsp; 技术方案文档 &nbsp;|&nbsp; v1.0.0</p>
+    <p style="margin-top:4px;">© 2026 All Rights Reserved</p>
+</div>
+
+</body>
+</html>

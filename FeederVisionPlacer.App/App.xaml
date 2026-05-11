@@ -1,0 +1,15 @@
+﻿<Application x:Class="FeederVisionPlacer.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:FeederVisionPlacer.App"
+             xmlns:converters="clr-namespace:FeederVisionPlacer.App.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <!-- 全局转换器 -->
+            <converters:BoolToColorConverter x:Key="BoolToColorConverter"/>
+            <converters:BoolToCellTextConverter x:Key="BoolToCellTextConverter"/>
+            <converters:OffsetConverter x:Key="OffsetConverter"/>
+            <converters:CenterOffsetConverter x:Key="CenterOffsetConverter"/>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
